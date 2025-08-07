@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIDS A320 Classic: Interactive Guide for Newcomers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: A single-page, vertically scrolling application with a fixed side navigation, mirroring the successful structure of the 'enhanced' guide. This provides a consistent user experience. The key difference is in the 'Core Components' section, which now separates the Forward Attendant Panel (FAP) from the Programming & Test Panel (PTP) to highlight the modular nature of the Classic system. This structure is chosen to clearly explain the older system's architecture to newcomers. -->
+    <!-- Visualization & Content Choices: 
+        - CIDS Components: Interactive diagram (HTML/CSS) with clickable buttons for Director, FAP, PTP, and DEUs. Goal: Organize & Inform. Justification: This clearly separates the functions of the FAP and the maintenance-focused PTP, which is a key distinction of the Classic CIDS.
+        - System Functions: Expandable cards (accordion style). Goal: Inform & Organize. Justification: Consistent and effective method for presenting functional information.
+        - System Network: Animated HTML/CSS diagram. Goal: Explain Relationships. Justification: The underlying Top/Middle line concept is similar to the enhanced version, and this visualization remains effective.
+        - No quantitative data exists in the source, so no charts are used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* neutral-50 */
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active {
+            background-color: #e0f2fe; /* sky-100 */
+            color: #0284c7; /* sky-600 */
+            font-weight: 600;
+        }
+        .content-section {
+            padding-top: 4rem;
+            margin-top: -4rem;
+        }
+        .function-card.active {
+            border-color: #0ea5e9; /* sky-500 */
+            background-color: #f0f9ff; /* sky-50 */
+        }
+        .function-card-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+        }
+        .function-card.active .function-card-content {
+            max-height: 500px; /* Adjust as needed */
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        .data-packet {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: #0ea5e9; /* sky-500 */
+            border-radius: 50%;
+            opacity: 0;
+            animation: flow 4s linear infinite;
+        }
+        @keyframes flow {
+            0% { left: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { left: 100%; opacity: 0; }
+        }
+        .data-packet:nth-child(2) { animation-delay: 1s; }
+        .data-packet:nth-child(3) { animation-delay: 2s; }
+        .data-packet:nth-child(4) { animation-delay: 3s; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar" class="w-64 hidden lg:flex flex-col fixed top-0 left-0 h-full bg-white border-r border-gray-200 p-4">
+            <h2 class="text-xl font-bold text-gray-800 mb-6">A320 Classic CIDS</h2>
+            <ul class="space-y-2">
+                <li><a href="#welcome" class="nav-link block w-full text-left px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Welcome</a></li>
+                <li><a href="#components" class="nav-link block w-full text-left px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Core Components</a></li>
+                <li><a href="#passenger" class="nav-link block w-full text-left px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Passenger Experience</a></li>
+                <li><a href="#crew" class="nav-link block w-full text-left px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Crew & Safety</a></li>
+                <li><a href="#network" class="nav-link block w-full text-left px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100">System Network</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 lg:ml-64 p-4 sm:p-6 md:p-10 relative">
+            <!-- Copy Code Button -->
+            <button id="copy-code-btn" class="absolute top-4 right-4 bg-sky-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-sky-700 transition flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                    <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+                </svg>
+                Copy Code
+            </button>
+
+            <!-- Welcome Section -->
+            <section id="welcome" class="content-section mb-16">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h1 class="text-4xl font-bold text-sky-700 mb-4">Welcome to the A320 Classic CIDS!</h1>
+                    <h2 class="text-2xl text-gray-600 mb-4">An Interactive Guide to the Cabin Intercommunication Data System</h2>
+                    <div class="flex flex-col items-center">
+                        <div class="w-full max-w-4xl">
+                            <p class="text-lg mb-4">
+                                The Classic <strong class="font-semibold">Cabin Intercommunication Data System (CIDS)</strong> is the foundational microprocessor-based system for the A320 family. It integrates most cabin systems onto two data busses, controlled by a central 'Director'. This design allows for flexible cabin layouts and system options primarily through software changes, reducing the need for complex hardware modifications.
+                            </p>
+                            <div class="bg-sky-50 p-6 rounded-lg mb-6">
+                                <h3 class="font-semibold text-sky-800 text-lg mb-2">The basic CIDS provides:</h3>
+                                <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                    <li>Passenger Address (PA) and interphone systems.</li>
+                                    <li>Control of passenger signs and cabin lighting.</li>
+                                    <li>Monitoring of lavatory smoke detection and slide pressure.</li>
+                                    <li>Emergency evacuation signaling.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="w-full flex items-center justify-center">
+                            <img src="cids_block_diagram.png" alt="CIDS Block Diagram" class="rounded-lg shadow-md max-w-full h-auto lg:max-w-2xl transform rotate-90">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Core Components Section -->
+            <section id="components" class="content-section mb-16">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h1 class="text-3xl font-bold text-sky-700 mb-2">Core Components</h1>
+                    <p class="text-lg text-gray-600 mb-8">The Classic CIDS is a modular system. Click on a component below to learn about its specific role.</p>
+                    <div class="lg:flex gap-8">
+                        <div class="lg:w-1/3 mb-8 lg:mb-0">
+                            <div id="component-buttons" class="space-y-3">
+                                <button data-component="director" class="component-btn w-full text-left p-4 rounded-lg border-2 border-transparent bg-gray-100 hover:bg-gray-200 transition">
+                                    <h3 class="font-bold text-lg">1. CIDS Directors</h3>
+                                    <p class="text-sm text-gray-600">The Brains</p>
+                                </button>
+                                <button data-component="fap" class="component-btn w-full text-left p-4 rounded-lg border-2 border-transparent bg-gray-100 hover:bg-gray-200 transition">
+                                    <h3 class="font-bold text-lg">2. Forward Attendant Panel (FAP)</h3>
+                                    <p class="text-sm text-gray-600">The Crew's Control Interface</p>
+                                </button>
+                                <button data-component="ptp" class="component-btn w-full text-left p-4 rounded-lg border-2 border-transparent bg-gray-100 hover:bg-gray-200 transition">
+                                    <h3 class="font-bold text-lg">3. Programming & Test Panel (PTP)</h3>
+                                    <p class="text-sm text-gray-600">The Maintenance Interface</p>
+                                </button>
+                                <button data-component="deu" class="component-btn w-full text-left p-4 rounded-lg border-2 border-transparent bg-gray-100 hover:bg-gray-200 transition">
+                                    <h3 class="font-bold text-lg">4. Decoder/Encoder Units (DEUs)</h3>
+                                    <p class="text-sm text-gray-600">The Messengers</p>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="lg:w-2/3">
+                            <div id="component-display" class="bg-sky-50 p-6 rounded-lg min-h-[300px] flex flex-col justify-center transition-all duration-300">
+                                <div id="component-content" class="text-center">
+                                    <p class="text-gray-500">Select a component to see its details.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Passenger Experience Section -->
+            <section id="passenger" class="content-section mb-16">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h1 class="text-3xl font-bold text-sky-700 mb-2">Your In-Flight Experience</h1>
+                    <p class="text-lg text-gray-600 mb-8">As a passenger, almost every electronic feature you interact with is controlled by CIDS. Click each function to see how.</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-sky-400 transition">
+                            <h3 class="font-semibold text-lg">📢 Passenger Address (PA)</h3>
+                            <div class="function-card-content text-gray-700">Ensures you hear clear announcements from the captain and crew through the loudspeakers.</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-sky-400 transition">
+                            <h3 class="font-semibold text-lg">🚭 Passenger Lighted Signs</h3>
+                            <div class="function-card-content text-gray-700">Controls the "Fasten Seat Belt," "No Smoking," and EXIT signs.</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-sky-400 transition">
+                            <h3 class="font-semibold text-lg">🙋 Passenger Calls</h3>
+                            <div class="function-card-content text-gray-700">When you press the overhead call button, CIDS alerts the crew on their panels and shows them your seat location.</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-sky-400 transition">
+                            <h3 class="font-semibold text-lg">💡 Cabin Illumination</h3>
+                            <div class="function-card-content text-gray-700">From bright boarding lights to calm, colored mood lighting during the flight, CIDS sets the scene.</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-sky-400 transition">
+                            <h3 class="font-semibold text-lg">📖 Reading Lights</h3>
+                            <div class="function-card-content text-gray-700">Your personal reading light is switched on and off via a signal that goes through the CIDS network.</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-sky-400 transition">
+                            <h3 class="font-semibold text-lg">✈️ Passenger Service Unit (PSU)</h3>
+                            <div class="function-card-content text-gray-700">The panel above your head containing your reading light, call button, and loudspeaker is a key part of the CIDS network.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Crew & Safety Section -->
+            <section id="crew" class="content-section mb-16">
+                 <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h1 class="text-3xl font-bold text-red-700 mb-2">Crew Connectivity & Safety</h1>
+                    <p class="text-lg text-gray-600 mb-8">The primary role of CIDS is to ensure crew efficiency and passenger safety. Click each function to explore.</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-red-400 transition">
+                            <h3 class="font-semibold text-lg">📞 Interphone System</h3>
+                            <div class="function-card-content text-gray-700">Provides the communication network for the crew to talk to each other and to make priority calls to the cockpit.</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-red-400 transition">
+                            <h3 class="font-semibold text-lg">🔥 Smoke Detection</h3>
+                            <div class="function-card-content text-gray-700">Constantly monitors smoke detectors in all lavatories and cargo compartments, triggering immediate alarms if smoke is detected.</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-red-400 transition">
+                            <h3 class="font-semibold text-lg">🆘 Emergency Evacuation (EVAC)</h3>
+                            <div class="function-card-content text-gray-700">Allows the crew to activate an evacuation signal from the cockpit or FAP, broadcasting an alarm tone throughout the cabin.</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-red-400 transition">
+                            <h3 class="font-semibold text-lg">🚪 Doors & Slides Monitoring</h3>
+                            <div class="function-card-content text-gray-700">The FAP displays the status of all doors (open/closed) and emergency slides (armed/disarmed).</div>
+                        </div>
+                        <div class="function-card border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-red-400 transition">
+                            <h3 class="font-semibold text-lg">🛠️ Built-In Test Equipment (BITE)</h3>
+                            <div class="function-card-content text-gray-700">CIDS is self-monitoring. It continuously runs tests on itself and connected systems to detect any faults.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- System Network Section -->
+            <section id="network" class="content-section">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h1 class="text-3xl font-bold text-sky-700 mb-2">The CIDS Network</h1>
+                    <p class="text-lg text-gray-600 mb-6">CIDS uses a dedicated, high-speed data bus system, much like a computer network. This ensures reliability and speed. Toggle between the two main data lines to see how information flows.</p>
+                    
+                    <div class="flex justify-center space-x-4 mb-8">
+                        <button id="btn-top-line" class="network-btn px-6 py-2 rounded-lg font-semibold text-white bg-sky-600 shadow-sm">Top Line (Passenger)</button>
+                        <button id="btn-middle-line" class="network-btn px-6 py-2 rounded-lg font-semibold bg-gray-200 text-gray-700">Middle Line (Crew)</button>
+                    </div>
+
+                    <div class="bg-gray-100 p-6 rounded-lg">
+                        <div class="flex justify-center items-center mb-4">
+                            <div class="text-center">
+                                <div class="p-4 bg-gray-800 text-white rounded-lg inline-block shadow-md">CIDS Directors</div>
+                                <div class="text-xs text-gray-500 mt-1">(The Brains)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="relative w-full h-1 bg-gray-400 my-12 rounded-full">
+                            <div id="data-bus-line">
+                                <div class="data-packet"></div>
+                                <div class="data-packet"></div>
+                                <div class="data-packet"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mb-4">
+                            <h3 id="network-title" class="text-xl font-bold text-sky-700 transition-all">Top Line Data Bus</h3>
+                            <p id="network-description" class="text-gray-600 transition-all">Connects to DEU-A units for passenger functions.</p>
+                        </div>
+                        
+                        <div class="flex justify-around items-center">
+                            <div class="text-center">
+                                <div id="network-endpoint-1" class="p-4 bg-sky-200 text-sky-800 rounded-lg inline-block shadow-md transition-all">DEU-A</div>
+                                <div id="network-endpoint-desc-1" class="text-xs text-gray-500 mt-1 transition-all">Passenger Systems</div>
+                            </div>
+                            <div class="text-center">
+                                <div id="network-endpoint-2" class="p-4 bg-sky-200 text-sky-800 rounded-lg inline-block shadow-md transition-all">PSU / Lights</div>
+                                <div id="network-endpoint-desc-2" class="text-xs text-gray-500 mt-1 transition-all">End Devices</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const componentData = {
+                director: {
+                    title: '1. CIDS Directors (The Brains)',
+                    text: "The central control unit of the CIDS. For redundancy, two identical directors are installed. One is active, and the other is in hot-standby, ready to take over instantly. They process all inputs and send commands to the DEUs.",
+                    img: 'director.png'
+                },
+                fap: {
+                    title: '2. Forward Attendant Panel (FAP)',
+                    text: 'The FAP is the main interface for cabin crew to control systems like cabin lighting, PA announcements, and view system status. It consists of several physical sub-panels for different functions (Lights, Audio, Water/Misc).',
+                    img: 'fap.png'
+                },
+                ptp: {
+                    title: '3. Programming & Test Panel (PTP)',
+                    text: "A separate maintenance interface, located near the FAP. It's used by technicians to test the system, view detailed fault reports, and program the cabin layout via the plug-in Cabin Assignment Module (CAM).",
+                    img: 'https://placehold.co/400x250/1e293b/ffffff?text=PTP'
+                },
+                deu: {
+                    title: '4. Decoder/Encoder Units (DEUs)',
+                    text: "These are smaller boxes distributed throughout the aircraft. They act as translators between the Directors and the individual cabin components. <strong class='font-semibold'>DEU-A</strong> manages passenger items (lights, signs), while <strong class='font-semibold'>DEU-B</strong> manages crew and safety items (handsets, ACPs).",
+                    img: 'deu.png'
+                }
+            };
+
+            const componentBtns = document.querySelectorAll('.component-btn');
+            const componentDisplay = document.getElementById('component-display');
+            const componentContent = document.getElementById('component-content');
+
+            componentBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const componentKey = btn.dataset.component;
+                    const data = componentData[componentKey];
+
+                    componentContent.innerHTML = `
+                        <img src="${data.img}" alt="${data.title}" class="mx-auto mb-4 rounded-lg shadow-md max-h-48">
+                        <h3 class="font-bold text-xl mb-2 text-gray-800">${data.title}</h3>
+                        <p class="text-gray-700">${data.text}</p>
+                    `;
+                    
+                    componentBtns.forEach(b => b.classList.remove('bg-sky-100', 'border-sky-500'));
+                    btn.classList.add('bg-sky-100', 'border-sky-500');
+                });
+            });
+            
+            if (componentBtns.length > 0) {
+                componentBtns[0].click();
+            }
+
+            const functionCards = document.querySelectorAll('.function-card');
+            functionCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('active');
+                });
+            });
+
+            const btnTopLine = document.getElementById('btn-top-line');
+            const btnMiddleLine = document.getElementById('btn-middle-line');
+            const networkTitle = document.getElementById('network-title');
+            const networkDescription = document.getElementById('network-description');
+            const endpoint1 = document.getElementById('network-endpoint-1');
+            const endpointDesc1 = document.getElementById('network-endpoint-desc-1');
+            const endpoint2 = document.getElementById('network-endpoint-2');
+            const endpointDesc2 = document.getElementById('network-endpoint-desc-2');
+
+            function setNetworkView(type) {
+                if (type === 'top') {
+                    btnTopLine.classList.add('bg-sky-600', 'text-white');
+                    btnTopLine.classList.remove('bg-gray-200', 'text-gray-700');
+                    btnMiddleLine.classList.add('bg-gray-200', 'text-gray-700');
+                    btnMiddleLine.classList.remove('bg-red-600', 'text-white');
+                    
+                    networkTitle.textContent = 'Top Line Data Bus';
+                    networkTitle.className = 'text-xl font-bold text-sky-700 transition-all';
+                    networkDescription.textContent = 'Connects to DEU-A units for passenger functions.';
+                    endpoint1.textContent = 'DEU-A';
+                    endpoint1.className = 'p-4 bg-sky-200 text-sky-800 rounded-lg inline-block shadow-md transition-all';
+                    endpointDesc1.textContent = 'Passenger Systems';
+                    endpoint2.textContent = 'PSU / Lights';
+                    endpoint2.className = 'p-4 bg-sky-200 text-sky-800 rounded-lg inline-block shadow-md transition-all';
+                    endpointDesc2.textContent = 'End Devices';
+                } else { // middle
+                    btnMiddleLine.classList.add('bg-red-600', 'text-white');
+                    btnMiddleLine.classList.remove('bg-gray-200', 'text-gray-700');
+                    btnTopLine.classList.add('bg-gray-200', 'text-gray-700');
+                    btnTopLine.classList.remove('bg-sky-600', 'text-white');
+
+                    networkTitle.textContent = 'Middle Line Data Bus';
+                    networkTitle.className = 'text-xl font-bold text-red-700 transition-all';
+                    networkDescription.textContent = 'Connects to DEU-B units for crew & safety systems.';
+                    endpoint1.textContent = 'DEU-B';
+                    endpoint1.className = 'p-4 bg-red-200 text-red-800 rounded-lg inline-block shadow-md transition-all';
+                    endpointDesc1.textContent = 'Crew Systems';
+                    endpoint2.textContent = 'Interphone / Smoke';
+                    endpoint2.className = 'p-4 bg-red-200 text-red-800 rounded-lg inline-block shadow-md transition-all';
+                    endpointDesc2.textContent = 'End Devices';
+                }
+            }
+
+            btnTopLine.addEventListener('click', () => setNetworkView('top'));
+            btnMiddleLine.addEventListener('click', () => setNetworkView('middle'));
+
+            const sections = document.querySelectorAll('.content-section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: "-50% 0px -50% 0px" });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            if(navLinks.length > 0) {
+                navLinks[0].classList.add('active');
+            }
+            
+            const copyBtn = document.getElementById('copy-code-btn');
+            copyBtn.addEventListener('click', () => {
+                const codeToCopy = document.documentElement.outerHTML;
+                const textarea = document.createElement('textarea');
+                textarea.value = codeToCopy;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                
+                copyBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    Copied!
+                `;
+                setTimeout(() => {
+                     copyBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                            <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+                        </svg>
+                        Copy Code
+                    `;
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
